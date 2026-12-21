@@ -15,34 +15,34 @@ const mdHref = cleanSlug ? `${base}${cleanSlug}.md` : `${base}index.md`;
 
 <script>
   const LIGHT_VARS = {
-    background: '#ffffff',
-    primaryColor: '#f0fdfa',
-    primaryTextColor: '#0f172a',
-    primaryBorderColor: '#0d9488',
-    lineColor: '#334155',
-    secondaryColor: '#eef2ff',
-    secondaryTextColor: '#0f172a',
-    secondaryBorderColor: '#4f46e5',
-    tertiaryColor: '#f8fafc',
-    tertiaryTextColor: '#0f172a',
-    tertiaryBorderColor: '#64748b',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    background: '#fcfbf8',
+    primaryColor: '#fef3c7',
+    primaryTextColor: '#14181f',
+    primaryBorderColor: '#b45309',
+    lineColor: '#4b5563',
+    secondaryColor: '#ecfdf5',
+    secondaryTextColor: '#14181f',
+    secondaryBorderColor: '#15803d',
+    tertiaryColor: '#f1efe8',
+    tertiaryTextColor: '#14181f',
+    tertiaryBorderColor: '#78716c',
+    fontFamily: '"Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
     fontSize: '15px',
   };
 
   const DARK_VARS = {
-    background: '#111827',
-    primaryColor: '#134e4a',
-    primaryTextColor: '#f0fdfa',
-    primaryBorderColor: '#2dd4bf',
-    lineColor: '#cbd5e1',
-    secondaryColor: '#1e1b4b',
-    secondaryTextColor: '#f8fafc',
-    secondaryBorderColor: '#818cf8',
-    tertiaryColor: '#1f2937',
-    tertiaryTextColor: '#f8fafc',
-    tertiaryBorderColor: '#94a3b8',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    background: '#141a23',
+    primaryColor: '#2b2110',
+    primaryTextColor: '#eef1f6',
+    primaryBorderColor: '#f59e0b',
+    lineColor: '#9daab9',
+    secondaryColor: '#0f2922',
+    secondaryTextColor: '#ecfdf5',
+    secondaryBorderColor: '#34d399',
+    tertiaryColor: '#1a212c',
+    tertiaryTextColor: '#eef1f6',
+    tertiaryBorderColor: '#64748b',
+    fontFamily: '"Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
     fontSize: '15px',
   };
 
@@ -114,7 +114,29 @@ const mdHref = cleanSlug ? `${base}${cleanSlug}.md` : `${base}index.md`;
     }
   }
 
-  function initMermaid() {
+  function bindCopyButtons() {
+    document.querySelectorAll<HTMLButtonElement>('button[data-copy-text]').forEach((btn) => {
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copyText;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1600);
+        } catch (err) {
+          console.error('Copy failed:', err);
+        }
+      });
+    });
+  }
+
+  function initSiteScripts() {
+    bindCopyButtons();
     renderAll();
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
@@ -131,8 +153,8 @@ const mdHref = cleanSlug ? `${base}${cleanSlug}.md` : `${base}index.md`;
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMermaid, { once: true });
+    document.addEventListener('DOMContentLoaded', initSiteScripts, { once: true });
   } else {
-    initMermaid();
+    initSiteScripts();
   }
 </script>

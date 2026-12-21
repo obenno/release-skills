@@ -9,23 +9,32 @@ const pathWithoutBase = Astro.url.pathname.startsWith(base)
 const cleanSlug = pathWithoutBase.replace(/\/+$/, '');
 const mdHref = cleanSlug ? `${base}${cleanSlug}.md` : `${base}index.md`;
 const llmsHref = `${base}llms.txt`;
+const displayPath = cleanSlug || 'index';
 const isSplash = Astro.locals.starlightRoute.entry.data.template === 'splash';
 ---
 
-<Default {...Astro.props} />
 {
   !isSplash && (
-    <div class="release-skills-md-bar" aria-label="Machine-readable page actions">
-      <a href={mdHref} class="release-skills-md-btn">
-        View Markdown
-      </a>
-      <button type="button" class="release-skills-md-btn" data-copy-md={mdHref}>
-        Copy Markdown
-      </button>
-      <a href={llmsHref} class="release-skills-md-btn">
-        llms.txt
-      </a>
-    </div>
+    <>
+      <Default {...Astro.props} />
+      <div class="rs-md-ledger" aria-label="Document metadata and Markdown actions">
+        <span class="rs-md-path">
+          <span class="rs-md-dot" aria-hidden="true" />
+          <span>{displayPath}.md</span>
+        </span>
+        <div class="rs-md-actions">
+          <a href={mdHref} class="rs-md-btn">
+            View .md
+          </a>
+          <button type="button" class="rs-md-btn" data-copy-md={mdHref}>
+            Copy .md
+          </button>
+          <a href={llmsHref} class="rs-md-btn">
+            llms.txt
+          </a>
+        </div>
+      </div>
+    </>
   )
 }
 

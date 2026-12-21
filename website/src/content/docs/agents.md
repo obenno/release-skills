@@ -16,7 +16,7 @@ Fetch the site index or any page directly as raw Markdown:
 | [`/release-skills/llms-full.txt`](/release-skills/llms-full.txt) | Complete combined documentation corpus in a single Markdown file |
 | `<page-url>.md` (for example, [`/release-skills/skills/program-release.md`](/release-skills/skills/program-release.md)) | Per-page raw Markdown mirror advertised via `<link rel="alternate" type="text/markdown">` |
 
-Each documentation page also provides **View Markdown**, **Copy Markdown**, and **llms.txt** buttons directly below the title.
+Each documentation page also provides **View .md**, **Copy .md**, and **llms.txt** actions in the header bar directly below the title.
 
 ## Unified agent prompt
 

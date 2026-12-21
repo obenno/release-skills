@@ -2,31 +2,147 @@
 title: release-skills
 description: Portable Agent Skills for adaptable software release engineering across all program categories, plus an optional GitHub Actions CI companion.
 template: splash
-hero:
-  tagline: Scale-adaptive release engineering and optional GitHub Actions CI skills for AI coding agents—pure Markdown, zero runtime dependencies.
-  actions:
-    - text: Get started
-      link: /release-skills/getting-started/
-      icon: right-arrow
-    - text: View on GitHub
-      link: https://github.com/obenno/release-skills
-      icon: external
-      variant: minimal
+editUrl: false
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+<div class="rs-home">
+  <section class="rs-hero">
+    <div class="rs-hero-copy">
+      <h1 class="rs-display">Release software at the right level of rigor.</h1>
+      <p class="rs-lead">
+        Portable pure-Markdown Agent Skills that inspect your codebase first, recommend a right-sized release plan across any program category, and keep GitHub Actions CI optional.
+      </p>
+      <div class="rs-install-bar" aria-label="Install release-skills command">
+        <code class="rs-install-cmd"><span class="rs-install-prompt" aria-hidden="true">$</span>npx skills add obenno/release-skills</code>
+        <button type="button" class="rs-copy-btn" data-copy-text="npx skills add obenno/release-skills">Copy</button>
+      </div>
+      <div class="rs-actions">
+        <a href="/release-skills/getting-started/" class="rs-btn-primary">Install &amp; quickstart &rarr;</a>
+        <a href="/release-skills/concepts/release-architecture/" class="rs-btn-secondary">Read architecture</a>
+        <a href="https://github.com/obenno/release-skills" class="rs-btn-secondary" target="_blank" rel="noreferrer">GitHub repository</a>
+      </div>
+    </div>
 
-<CardGrid stagger>
-  <Card title="program-release" icon="rocket">
-    Faceted discovery and scale-adaptive release guidance across libraries, CLIs, desktop and web UIs, extensions, APIs, WebAssembly, pipelines, and scientific tools. [Explore program-release](/release-skills/skills/program-release/).
-  </Card>
-  <Card title="github-ci (optional)" icon="setting">
-    Companion GitHub Actions CI skill suggested only for GitHub-hosted repos: deadlock-free required check gates, caching, SHA pinning, and actionlint/zizmor hardening. [Explore github-ci](/release-skills/skills/github-ci/).
-  </Card>
-  <Card title="Faceted release architecture" icon="puzzle">
-    `program-release` adapts ceremony from Lightweight solo tools to Hardened multi-target suites without forcing cross-platform matrices or heavy signing where they do not fit. [Read the architecture](/release-skills/concepts/release-architecture/).
-  </Card>
-  <Card title="AI-agent ready" icon="document">
-    Every page publishes raw Markdown mirrors and llms.txt indexes alongside a single unified setup prompt for Antigravity, Claude Code, Codex, Gemini CLI, and Cursor. [Use with AI agents](/release-skills/agents/).
-  </Card>
-</CardGrid>
+    <aside class="rs-manifest" aria-label="Release-skills specification summary">
+      <div class="rs-manifest-head">
+        <span>release-skills manifest</span>
+        <span class="rs-manifest-tag">pure markdown</span>
+      </div>
+      <dl class="rs-manifest-rows">
+        <div class="rs-manifest-row">
+          <dt>Skills</dt>
+          <dd><code>program-release</code> (core) &middot; <code>github-ci</code> (optional)</dd>
+        </div>
+        <div class="rs-manifest-row">
+          <dt>Categories</dt>
+          <dd>Libraries, CLIs, desktop &amp; web UIs, extensions, APIs, WASM, pipelines, scientific</dd>
+        </div>
+        <div class="rs-manifest-row">
+          <dt>Platform scope</dt>
+          <dd><code>platform-agnostic</code> &middot; <code>single-platform</code> &middot; <code>cross-platform</code></dd>
+        </div>
+        <div class="rs-manifest-row">
+          <dt>Ceremony tiers</dt>
+          <dd>Lightweight &middot; Standard &middot; Hardened</dd>
+        </div>
+        <div class="rs-manifest-row">
+          <dt>Git hosts</dt>
+          <dd>Host-agnostic (suggests <code>github-ci</code> on GitHub only)</dd>
+        </div>
+        <div class="rs-manifest-row">
+          <dt>Runtime deps</dt>
+          <dd>0 (Antigravity, Claude Code, Codex, Gemini CLI, Cursor)</dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <section>
+    <div class="rs-section-head">
+      <h2>Two composable skills</h2>
+      <p>Install the full suite or pick either skill standalone.</p>
+    </div>
+
+    <div class="rs-skill-split">
+      <article class="rs-skill-panel rs-skill-panel--primary">
+        <div>
+          <div class="rs-skill-top">
+            <h3 class="rs-skill-name">program-release</h3>
+            <span class="rs-role-tag rs-role-tag--core">Core &middot; Host-agnostic</span>
+          </div>
+          <p class="rs-skill-desc">
+            Profiles any repository across orthogonal software facets, confirms a right-sized release profile before editing files, and runs Mode A (setup or audit) or Mode B (pre-flight, cut, live verification, and rollback). Loads only the reference playbooks your targets require.
+          </p>
+          <ul class="rs-ref-list" aria-label="program-release disclosed references">
+            <li>channels-and-security.md</li>
+            <li>cross-platform.md</li>
+            <li>desktop.md</li>
+            <li>cli.md</li>
+            <li>api.md</li>
+            <li>wasm.md</li>
+            <li>npm.md</li>
+            <li>other-targets.md</li>
+          </ul>
+        </div>
+        <a href="/release-skills/skills/program-release/" class="rs-panel-link">Read program-release guide &rarr;</a>
+      </article>
+
+      <article class="rs-skill-panel">
+        <div>
+          <div class="rs-skill-top">
+            <h3 class="rs-skill-name">github-ci</h3>
+            <span class="rs-role-tag">Optional &middot; GitHub only</span>
+          </div>
+          <p class="rs-skill-desc">
+            Suggested when a repository is hosted on GitHub, never compulsory. Designs, hardens, and debugs <code>.github/workflows/*.yml</code> with deadlock-free <code>ci-gate</code> checks, Rulesets and <code>merge_group</code>, ecosystem caching, 40-char SHA pinning, and <code>actionlint</code> + <code>shellcheck</code> + <code>zizmor</code>.
+          </p>
+          <ul class="rs-ref-list" aria-label="github-ci disclosed references">
+            <li>security-and-gates.md</li>
+            <li>performance-and-patterns.md</li>
+          </ul>
+        </div>
+        <a href="/release-skills/skills/github-ci/" class="rs-panel-link">Read github-ci guide &rarr;</a>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="rs-section-head">
+      <h2>How a release run unfolds</h2>
+      <p>Progressive disclosure keeps unrelated ecosystems out of agent context.</p>
+    </div>
+
+    <ol class="rs-ledger-list">
+      <li class="rs-ledger-item">
+        <span class="rs-ledger-phase">Discover</span>
+        <span class="rs-ledger-body">Scan manifests, entry points, lockfiles, and <code>git remote -v</code> to detect every deliverable, OS constraint, and Git host before touching a file.</span>
+        <span class="rs-ledger-meta">Step 1.1 &middot; Read-only</span>
+      </li>
+      <li class="rs-ledger-item">
+        <span class="rs-ledger-phase">Confirm scope</span>
+        <span class="rs-ledger-body">Review an evidence-backed profile covering targets, platform scope, channels, signing posture, and whether to opt into <code>github-ci</code>.</span>
+        <span class="rs-ledger-meta">Step 1.2 &middot; User gate</span>
+      </li>
+      <li class="rs-ledger-item">
+        <span class="rs-ledger-phase">Execute &amp; verify</span>
+        <span class="rs-ledger-body">Load only matching disclosed references, wire dry-run and live verification checks, and output a clear Human Setup Checklist for portal-only steps.</span>
+        <span class="rs-ledger-meta">Mode A / Mode B</span>
+      </li>
+    </ol>
+  </section>
+
+  <nav class="rs-wayfinding" aria-label="Additional documentation">
+    <a href="/release-skills/concepts/release-architecture/">
+      <span class="rs-wayfinding-title">Release architecture &rarr;</span>
+      <span class="rs-wayfinding-desc">Faceted discovery model, platform scopes, ceremony tiers, and boundaries.</span>
+    </a>
+    <a href="/release-skills/agents/">
+      <span class="rs-wayfinding-title">AI agent endpoints &rarr;</span>
+      <span class="rs-wayfinding-desc">Unified copy-paste prompt, <code>llms.txt</code> indexes, and per-page raw <code>.md</code> mirrors.</span>
+    </a>
+    <a href="/release-skills/research/">
+      <span class="rs-wayfinding-title">Research &amp; design notes &rarr;</span>
+      <span class="rs-wayfinding-desc">2026 release engineering and GitHub Actions CI explorations behind the rules.</span>
+    </a>
+  </nav>
+</div>

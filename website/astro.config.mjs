@@ -32,7 +32,7 @@ export default defineConfig({
           description:
             'Portable pure-Markdown Agent Skills (program-release and optional github-ci) covering faceted release profiling, version SSOT, release channels, cross-platform builds, signing, registries, and GitHub Actions CI hardening.',
           customSelectors: {
-            all: ['.sl-anchor-link', '.release-skills-md-bar'],
+            all: ['.sl-anchor-link', '.rs-md-ledger', '.rs-copy-btn'],
           },
           promote: ['index*', 'getting-started*', 'skills/**'],
         }),
