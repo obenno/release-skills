@@ -1,0 +1,23 @@
+release-skills — Third-Party Notices and Attribution
+
+This repository (`obenno/release-skills`) is licensed under the MIT License (see `LICENSE`).
+The skill instructions and reference playbooks draw on public software release engineering,
+supply-chain security, and packaging standards:
+
+1. Faceted Software Classification Model (`obenno/doc-skills`)
+   - Source: https://github.com/obenno/doc-skills
+   - License: MIT License (Copyright obenno)
+   - Shared taxonomy: 4-facet software profiling adapted for release-category discovery in
+     `skills/program-release/SKILL.md` and `skills/program-release/references/other-targets.md`.
+
+2. Public Release, Versioning & Supply-Chain Security Standards
+   - Semantic Versioning 2.0.0: https://semver.org/
+   - Calendar Versioning (CalVer): https://calver.org/
+   - Conventional Commits 1.0.0: https://www.conventionalcommits.org/
+   - Keep a Changelog: https://keepachangelog.com/
+   - OpenSSF SLSA Framework: https://slsa.dev/
+   - Sigstore / Cosign: https://www.sigstore.dev/
+   - Open Container Initiative (OCI) Image & Distribution Specifications: https://opencontainers.org/
+   - Python Packaging (PEP 440 / PEP 740 Trusted Publishing): https://packaging.python.org/
+   - Rust crates.io Trusted Publishing (RFC 3691): https://rust-lang.github.io/rfcs/3691-trusted-publishing.html
+   - Bytecode Alliance WASI & Component Model (`wkg`): https://component-model.bytecodealliance.org/

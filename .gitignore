@@ -1,0 +1,15 @@
+# Dependencies and build outputs
+node_modules/
+website/node_modules/
+website/dist/
+website/.astro/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
