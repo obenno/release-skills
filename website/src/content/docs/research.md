@@ -16,7 +16,7 @@ description: "Background research behind release-skills: 2026 release engineerin
 
 `program-release` and `github-ci` apply progressive disclosure so agent attention stays focused on the active repository instead of loading unrelated ecosystems:
 
-- **Lean spines:** `program-release/SKILL.md` (110 lines) and `github-ci/SKILL.md` (91 lines) hold only universal principles, discovery/confirmation steps, context pointers, and completion criteria.
+- **Lean spines:** `program-release/SKILL.md` (113 lines) and `github-ci/SKILL.md` (91 lines) hold only universal principles, discovery/confirmation steps, context pointers, and completion criteria.
 - **Disclosed references:** Platform- and target-specific mechanics live in sibling `references/*.md` files loaded only when Step 1 discovery confirms they apply.
 - **Single source of truth:** Shared cross-OS binary rules (`cross-platform.md`) and shared channel/security rules (`channels-and-security.md`) live in one authoritative file rather than being duplicated across `desktop.md`, `cli.md`, and `npm.md`.
 - **Aligned faceted taxonomy:** Program category discovery reuses the four orthogonal facets (`Interaction Surface`, `Output & Rigor`, `Delivery & Runtime`, `Audience`) from [`obenno/doc-skills`](https://github.com/obenno/doc-skills) so documentation and release workflows share one vocabulary.

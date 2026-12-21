@@ -58,6 +58,7 @@ Read **only** the references that match the confirmed profile from Step 1:
 | :--- | :--- |
 | Versioning, branching, channels, orchestrators, OIDC/attestations, or rollback | [`references/channels-and-security.md`](references/channels-and-security.md) |
 | **Optional (GitHub-hosted repos only, if user wants CI setup/audit)** | Suggest sibling skill `github-ci` *(not compulsory)* |
+| **Optional (docs sync, parity, or release notes, if `doc-skills` is installed)** | Hand off doc authoring/parity to `doc-writing` and changelog/notes drafting to `release-notes` *(degrades gracefully standalone)* |
 | Cross-platform native matrix, cross-OS smoke tests, or Linux glibc/`RUNPATH` portability | [`references/cross-platform.md`](references/cross-platform.md) |
 | Desktop apps (Tauri v2, Electron, native installers, signing, auto-updaters) | [`references/desktop.md`](references/desktop.md) |
 | CLI tools (native/scripted binaries, installers, Homebrew/Scoop/Winget/AUR/`cargo-binstall`) | [`references/cli.md`](references/cli.md) |
@@ -75,6 +76,7 @@ Apply only the stages relevant to the confirmed profile and maturity tier:
 1. **Version SSOT & Changelog:** Configure version/changelog tooling (`release-please`, Changesets, `release-plz`, `git-cliff`, or lightweight manual bump + script) and a version SSOT check verifying tag == tracked manifests.
 2. **Build, Package & Pre-Publish Verification:**
    - Build and smoke-test target artifacts (and release-coupled docs, if any) **before** any irreversible public publish.
+   - When a repo ships a docs website, wire its deploy trigger so tag releases never skip a deploy (trigger via release workflow `workflow_call` or both `main` and `v*.*.*` tags, with the Pages environment allowing `v*.*.*`), and assert docs-site version metadata matches the release version.
    - For multi-target/hybrid repos, enforce an **all-or-nothing barrier** and dependency-ordered publish:
      `prepare/verify` → `build & smoke` → `stage checksums/attestations (draft release if hosted)` → `publish core/sub-packages → primary registries/images` → `publish release` → `downstream package managers / updater manifests / release-coupled docs` → `verify live`.
    - Split irreversible publish/release/docs steps into separate retry-safe jobs (or idempotent script stages) when automated in CI.
@@ -92,12 +94,13 @@ Apply only the stages relevant to the confirmed profile and maturity tier:
 ### B1. Pre-Flight Check
 1. Clean working tree on the right branch for the target channel.
 2. Version SSOT and changelog match the intended release version.
-3. Test suite and target pre-publish checks pass.
-4. **Confirm before irreversible action:** Show exact version, commit SHA, channel, and destinations to the user and get explicit confirmation before pushing a release tag, publishing to a registry/store, or deploying to production.
+3. **Docs & release-notes parity:** If `doc-writing` / `release-notes` are installed, run `release-notes` (for changelog + docs-drift triage) and `doc-writing`'s Release & Deployed-Docs Parity check before tagging. Standalone fallback: diff the target version and release changes against `README.md`, docs site pages, pinned install commands (`#vX.Y.Z`), copy-paste prompts, and `website/package.json`.
+4. Test suite and target pre-publish checks pass.
+5. **Confirm before irreversible action:** Show exact version, commit SHA, channel, and destinations to the user and get explicit confirmation before pushing a release tag, publishing to a registry/store, or deploying to production.
 
 ### B2. Cut & Live Verification
-1. Tag/trigger the release (via CI or local release flow) and monitor until complete.
-2. Verify every enabled destination live (release page/assets + checksums, registry version & dist-tag, package manager/store/updater manifest, deployed service health/digest, docs/homepage URLs).
+1. Tag/trigger the release (via CI or local release flow) and wait for **both** the release pipeline and any docs/Pages deploy workflow to succeed for the exact release commit/tag.
+2. Verify every enabled destination live: release page/assets + checksums, registry version & dist-tag, package manager/store/updater manifest, deployed service health/digest, and—when a docs site exists—confirm the live site (plus `/llms.txt` and `.md` mirrors if published) serves the new version rather than a stale deploy.
 
 ### B3. Incident Containment & Rollback
 Avoid deleting or force-pushing published tags; contain using the target-specific guidance in [`references/channels-and-security.md`](references/channels-and-security.md) (deprecate/yank/repoint manifest/revert digest) and roll forward with a patch release.

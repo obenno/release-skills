@@ -29,10 +29,10 @@ npx skills add obenno/release-skills --skill program-release -y
 npx skills add obenno/release-skills --skill github-ci -y
 ```
 
-To pin a specific release tag instead of tracking the default `main` branch, append `#v0.1.0`:
+To pin a specific release tag instead of tracking the default `main` branch, append `#v0.3.0`:
 
 ```bash
-npx skills add 'obenno/release-skills#v0.1.0'
+npx skills add 'obenno/release-skills#v0.3.0'
 ```
 
 ## Install manually without Node.js

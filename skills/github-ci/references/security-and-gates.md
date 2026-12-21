@@ -65,7 +65,7 @@ If a workflow uses workflow-level `on.pull_request.paths` or `paths-ignore` and 
 ## 3. GitHub Environments & Tag Deployment Policies
 
 - **Isolate protected environments:** Attach `environment:` (e.g., `npm-release`, `github-pages`, `production`) **only** to publish/deploy jobs—never to `verify`/`build` jobs—so PRs and `dry_run: true` dispatches run without approval blocks or deployment secrets.
-- **Explicit tag policies for tag-triggered deploys:** Default `github-pages` and deployment environments allow branches only (`main`/`dev`). Deploying from `refs/tags/v*.*.*` fails even if the tag points to `main` until `v*.*.*` is explicitly added under **Deployment branches and tags**.
+- **Explicit tag policies & avoiding skipped tag deploys:** Default `github-pages` and deployment environments allow branches only (`main`/`dev`), and a `push: branches: [main]`-only docs workflow never fires on a tag-only release. Either call docs deploy from the release workflow (`workflow_call`) or trigger on both `main` and `v*.*.*` tags, and explicitly add `v*.*.*` under **Deployment branches and tags** in the `github-pages` environment.
 
 ---
 

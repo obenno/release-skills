@@ -37,8 +37,8 @@ Every run starts with Step 1 discovery before modifying files or cutting tags (p
 
 Use Mode A to create or harden release scripts, packaging manifests, channel routing, and publishing workflows:
 
-1. **Lock Version SSOT and changelog:** Configure `release-please`, Changesets, `release-plz`, `git-cliff`, or a lightweight bump script with a version SSOT check verifying tag equality against every tracked manifest.
-2. **Wire verify-before-publish ordering:** Build and smoke-test target artifacts (plus release-coupled docs, if any) before any irreversible registry publish.
+1. **Lock Version SSOT and changelog:** Configure `release-please`, Changesets, `release-plz`, `git-cliff`, or a lightweight bump script with a version SSOT check verifying tag equality against every tracked manifest (including `website/package.json` when docs are release-coupled).
+2. **Wire verify-before-publish ordering:** Build and smoke-test target artifacts (plus release-coupled docs, if any) before any irreversible registry publish. Wire docs deployment so tag releases never skip a Pages build (via release workflow `workflow_call` or both `main` and `v*.*.*` tags with `v*.*.*` allowed in the Pages environment).
 3. **Apply proportional trust controls:** Configure OIDC Trusted Publishing (zero static tokens where supported), `SHA256SUMS`, and optional platform signing, SBOMs, or Immutable Releases matching your confirmed tier.
 4. **Run dry-run checks and emit the Human Setup Checklist:** Execute local or CI dry-run verification (`npm pack --dry-run`, `publint`, version guard tests, `actionlint` if GitHub workflows changed) and list every one-time portal step the agent cannot perform.
 
@@ -61,9 +61,9 @@ flowchart TD
 
 Use Mode B when shipping a version or containing an incident:
 
-1. **Pass the pre-flight gate:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, and passing tests and target pre-publish checks.
+1. **Pass the pre-flight gate and docs parity check:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, and passing tests and target pre-publish checks. When `doc-writing` and `release-notes` from `doc-skills` are installed, hand off changelog/docs-drift triage and Release & Deployed-Docs Parity to them (standalone fallback: diff target version and changes against `README.md`, docs pages, install pins, prompts, and `website/package.json`).
 2. **Confirm before irreversible action:** Review the exact version, commit SHA, channel, and target destinations presented by the agent before pushing tags or publishing.
-3. **Verify live destinations:** Confirm published release assets and checksums, registry versions and dist-tags (`latest` never overwritten by prereleases), downstream package managers/updaters, deployed service health/digests, and synced docs/homepage URLs.
+3. **Verify live destinations:** Wait for both the release pipeline and any docs/Pages deploy workflow to succeed for the exact release commit/tag, then confirm published release assets and checksums, registry versions and dist-tags (`latest` never overwritten by prereleases), downstream package managers/updaters, deployed service health/digests, and that the live docs site (plus `/llms.txt` and `.md` mirrors) serves the new version.
 4. **Contain broken releases safely:** Never delete or force-push published tags. Apply target-specific containment (`npm deprecate` + dist-tag repoint, `cargo yank`, PyPI yank, updater manifest repoint, or OCI `@sha256:` digest revert) and roll forward with a patch release.
 
 ## Verify completion

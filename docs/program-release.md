@@ -67,4 +67,4 @@ Each reference file under `skills/program-release/references/` loads on demand w
 
 ## Verify completion
 
-Confirm that Mode A ends with passing dry-run checks (such as `npm pack --dry-run`, version SSOT checks, or workflow linting) and an explicit list of external portal steps. Confirm that Mode B verifies every enabled destination live—including registry dist-tags, release assets, checksums, and downstream channels—without force-pushing or deleting published tags.
+Confirm that Mode A ends with passing dry-run checks (such as `npm pack --dry-run`, version SSOT checks, or workflow linting), wires release-coupled docs deploys so tag releases are never skipped, and lists every external portal step. Confirm that Mode B runs docs and release-notes parity before tagging (handing off to `doc-writing` and `release-notes` when installed, or using the standalone fallback) and verifies every enabled destination live—including registry dist-tags, release assets, checksums, and the deployed docs site—without force-pushing or deleting published tags.
