@@ -1,0 +1,138 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+
+const rawBase = import.meta.env.BASE_URL || '/';
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+const pathWithoutBase = Astro.url.pathname.startsWith(base)
+  ? Astro.url.pathname.slice(base.length)
+  : Astro.url.pathname.replace(/^\//, '');
+const cleanSlug = pathWithoutBase.replace(/\/+$/, '');
+const mdHref = cleanSlug ? `${base}${cleanSlug}.md` : `${base}index.md`;
+---
+
+<Default {...Astro.props} />
+<link rel="alternate" type="text/markdown" href={mdHref} />
+
+<script>
+  const LIGHT_VARS = {
+    background: '#ffffff',
+    primaryColor: '#f0fdfa',
+    primaryTextColor: '#0f172a',
+    primaryBorderColor: '#0d9488',
+    lineColor: '#334155',
+    secondaryColor: '#eef2ff',
+    secondaryTextColor: '#0f172a',
+    secondaryBorderColor: '#4f46e5',
+    tertiaryColor: '#f8fafc',
+    tertiaryTextColor: '#0f172a',
+    tertiaryBorderColor: '#64748b',
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontSize: '15px',
+  };
+
+  const DARK_VARS = {
+    background: '#111827',
+    primaryColor: '#134e4a',
+    primaryTextColor: '#f0fdfa',
+    primaryBorderColor: '#2dd4bf',
+    lineColor: '#cbd5e1',
+    secondaryColor: '#1e1b4b',
+    secondaryTextColor: '#f8fafc',
+    secondaryBorderColor: '#818cf8',
+    tertiaryColor: '#1f2937',
+    tertiaryTextColor: '#f8fafc',
+    tertiaryBorderColor: '#94a3b8',
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontSize: '15px',
+  };
+
+  let mermaidPromise: Promise<typeof import('mermaid')> | null = null;
+  let renderSeq = 0;
+
+  function currentTheme(): 'dark' | 'light' {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function extractSource(pre: Element): string {
+    const lines = pre.querySelectorAll('.ec-line .code');
+    if (lines.length > 0) {
+      return Array.from(lines, (el) => el.textContent ?? '').join('\n').trim();
+    }
+    return (pre.textContent ?? '').trim();
+  }
+
+  function collectTargets(): HTMLElement[] {
+    const figures = Array.from(document.querySelectorAll<HTMLElement>('figure.release-skills-mermaid'));
+    const codeBlocks = Array.from(document.querySelectorAll<HTMLElement>('pre[data-language="mermaid"]'));
+
+    for (const pre of codeBlocks) {
+      const source = extractSource(pre);
+      if (!source) continue;
+      const wrapper = pre.closest('.expressive-code') ?? pre;
+      const fig = document.createElement('figure');
+      fig.className = 'release-skills-mermaid';
+      fig.dataset.mermaidSource = source;
+      wrapper.replaceWith(fig);
+      figures.push(fig);
+    }
+    return figures;
+  }
+
+  async function renderAll() {
+    const targets = collectTargets();
+    if (targets.length === 0) return;
+
+    mermaidPromise ??= import('mermaid');
+    const { default: mermaid } = await mermaidPromise;
+    const isDark = currentTheme() === 'dark';
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: isDark ? DARK_VARS : LIGHT_VARS,
+      flowchart: {
+        padding: 14,
+        nodeSpacing: 36,
+        rankSpacing: 44,
+        wrappingWidth: 320,
+        useMaxWidth: true,
+        htmlLabels: false,
+      },
+    });
+
+    for (const fig of targets) {
+      const source = fig.dataset.mermaidSource ?? '';
+      if (!source) continue;
+      renderSeq += 1;
+      try {
+        const { svg } = await mermaid.render(`release-skills-mmd-${renderSeq}`, source);
+        fig.innerHTML = svg;
+      } catch (err) {
+        console.error('Mermaid render failed:', err);
+      }
+    }
+  }
+
+  function initMermaid() {
+    renderAll();
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === 'data-theme') {
+          renderAll();
+          break;
+        }
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaid, { once: true });
+  } else {
+    initMermaid();
+  }
+</script>

@@ -2,14 +2,16 @@
 
 Portable, framework-agnostic Agent Skills (`SKILL.md`) for designing, setting up, auditing, cutting, verifying, and rolling back software releases across any program category—libraries and SDKs, CLI tools, desktop and web UIs, browser/IDE extensions, backend APIs and hosted services, WebAssembly, workflow/HPC pipelines, plugins/schemas, scientific/data software, and hybrid multi-target repositories—with an optional GitHub Actions CI companion sub-skill.
 
+Browse the rendered documentation site at [obenno.github.io/release-skills](https://obenno.github.io/release-skills) (includes `/llms.txt`, `/llms-full.txt`, `/llms-small.txt`, and per-page raw `.md` mirrors for AI agents).
+
 ## Choose a skill or install the full suite
 
 Each skill lives inside its own self-contained folder under `skills/` with bundled disclosed references (zero Python or Node runtime dependencies), so you can install the full suite or pick either skill standalone.
 
-| Skill | Standalone? | Primary Job | Disclosed References |
+| Skill | Standalone? | Primary Job | Dedicated Guide |
 |---|---|---|---|
-| [`program-release`](./skills/program-release/SKILL.md) | Yes (host-agnostic; suggests `github-ci` only on GitHub repos) | Profile any codebase via faceted discovery, auto-suggest a right-sized release plan (Lightweight / Standard / Hardened), configure version SSOT, channels, builds, signing, and registries, or cut/verify/roll back a release | `channels-and-security`, `cross-platform`, `desktop`, `cli`, `api`, `wasm`, `npm`, `other-targets` |
-| [`github-ci`](./skills/github-ci/SKILL.md) | Yes (optional GitHub-hosted companion) | Design, harden, optimize, or debug `.github/workflows/*.yml`: deadlock-free required status check gates, Rulesets & `merge_group`, caching, build-once artifact handoffs, SHA pinning, `actionlint` + `shellcheck` + `zizmor`, and executable workflow guard tests | `security-and-gates`, `performance-and-patterns` |
+| [`program-release`](./skills/program-release/SKILL.md) | Yes (host-agnostic; suggests `github-ci` only on GitHub repos) | Profile any codebase via faceted discovery, auto-suggest a right-sized release plan (Lightweight / Standard / Hardened), configure version SSOT, channels, builds, signing, and registries, or cut/verify/roll back a release | [Release software with program-release](./docs/program-release.md) |
+| [`github-ci`](./skills/github-ci/SKILL.md) | Yes (optional GitHub-hosted companion) | Design, harden, optimize, or debug `.github/workflows/*.yml`: deadlock-free required status check gates, Rulesets & `merge_group`, caching, build-once artifact handoffs, SHA pinning, `actionlint` + `shellcheck` + `zizmor`, and executable workflow guard tests | [Set up GitHub Actions CI with github-ci](./docs/github-ci.md) |
 
 ## Install across AI coding agents
 
@@ -21,6 +23,12 @@ Install directly from GitHub with the `skills` CLI:
 npx skills add obenno/release-skills
 npx skills add obenno/release-skills --skill program-release -y
 npx skills add obenno/release-skills --skill github-ci -y
+```
+
+To pin a specific release tag instead of tracking `main`:
+
+```bash
+npx skills add 'obenno/release-skills#v0.1.0'
 ```
 
 Or copy into a project workspace (`.agents/skills/`) or global skills directory (`~/.agents/skills/`):
@@ -49,6 +57,9 @@ flowchart LR
 |---|---|
 | `skills/program-release/` | Main `SKILL.md` spine plus 8 disclosed references (`channels-and-security.md`, `cross-platform.md`, `desktop.md`, `cli.md`, `api.md`, `wasm.md`, `npm.md`, `other-targets.md`) |
 | `skills/github-ci/` | Optional GitHub Actions CI `SKILL.md` plus `security-and-gates.md` and `performance-and-patterns.md` |
+| `docs/` | Repo-browsable quick-reference guides for `program-release` and `github-ci` |
+| `website/` | Isolated Astro 7 + Starlight documentation site with tuned client-side Mermaid, `/llms*.txt`, and raw `.md` mirrors |
+| `.github/workflows/docs.yml` | Hardened GitHub Pages build & deployment workflow for `website/` |
 | `research/` | Background exploration notes for release engineering and GitHub Actions CI best practices |
 
 ## License
