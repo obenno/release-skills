@@ -18,6 +18,7 @@ Optional companion sub-skill for **GitHub-hosted repositories** (suggested by `p
 - **Deadlock-free gate:** Required Status Checks should not depend directly on a workflow filtered by `paths`/`paths-ignore` (which leaves non-matching PRs stuck in `Expected`). Use an always-run aggregator gate job (and `merge_group` if merge queues are enabled).
 - **Build-once:** Compile and package once on the primary runner, verify exact SHA-256 digests across artifact boundaries, and avoid repeating heavy compiles across parallel jobs or slim cross-OS smoke legs.
 - **Linted-and-tested:** Validate workflows with `actionlint` (**with `shellcheck` on `PATH`**) and optionally `zizmor`, plus executable unit tests for critical release/security guards.
+- **Options, not rigid recipes:** Treat runner labels, action versions, caching recipes, and timeout budgets in this skill and its references as options to explore and known pitfalls to check—verify current GitHub Actions docs, runner availability, and ecosystem tools rather than assuming a recorded example stays optimal.
 
 ---
 

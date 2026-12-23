@@ -19,13 +19,14 @@ Adaptable, right-sized release guidance for any software project—from lightwei
 - **Verify what you ship:** Test the built/packed artifact (not just local source) before irreversible registry or user-facing publication.
 - **Least-privilege & safe retries (for automated CI):** Separate untrusted build/test steps from publishing credentials, prefer OIDC Trusted Publishing over long-lived static tokens when available, and split irreversible publish steps so retries are safe.
 - **Never rewrite published history:** Avoid deleting or force-pushing published tags; contain incidents via yank/deprecation/pointer rollback and roll forward.
+- **Options, not rigid recipes:** Treat tools, runner labels, timeouts, and commands in this skill and its references as options to explore and failure modes to check—verify current ecosystem defaults, runner pools, and registry capabilities rather than locking onto a recorded example that may be outdated.
 
 ---
 
 ## Step 1: Investigate Codebase, Auto-Suggest & Confirm Scope
 
 Determine the active mode (or run Mode A followed by Mode B for a first release):
-- **Mode A — Setup / Audit:** Design or refine release workflows, build/packaging configs, channels, signing, and publishing paths.
+- **Mode A — Setup / Audit:** Design, expand (e.g., adding a new OS target or registry), or refine release workflows, build/packaging configs, channels, signing, and publishing paths.
 - **Mode B — Cut / Verify / Roll Back:** Run pre-flight checks, tag/publish a release, verify live destinations, or contain a broken release.
 
 ### 1.1 Profile the Codebase (Faceted Discovery)
@@ -77,9 +78,10 @@ Apply only the stages relevant to the confirmed profile and maturity tier:
 2. **Build, Package & Pre-Publish Verification:**
    - Build and smoke-test target artifacts (and release-coupled docs, if any) **before** any irreversible public publish.
    - When a repo ships a docs website, wire its deploy trigger so tag releases never skip a deploy (trigger via release workflow `workflow_call` or both `main` and `v*.*.*` tags, with the Pages environment allowing `v*.*.*`), and assert docs-site version metadata matches the release version.
-   - For multi-target/hybrid repos, enforce an **all-or-nothing barrier** and dependency-ordered publish:
+   - For multi-target/hybrid repos, aim for an **all-or-nothing barrier** and dependency-ordered publish—typically:
      `prepare/verify` → `build & smoke` → `stage checksums/attestations (draft release if hosted)` → `publish core/sub-packages → primary registries/images` → `publish release` → `downstream package managers / updater manifests / release-coupled docs` → `verify live`.
-   - Split irreversible publish/release/docs steps into separate retry-safe jobs (or idempotent script stages) when automated in CI.
+     Adjust this order when dependencies or compliance reverse it (for example, when registry packages bundle copyleft binaries whose Corresponding Source tarball lives on the GitHub Release, consider publishing and anonymously verifying the public source release *before* publishing the binary packages).
+   - Split irreversible publish/release/docs steps into separate retry-safe jobs (or idempotent script stages) when automated in CI, and align staged artifact retention with any manual approval window.
 3. **Security & Trust (Proportional to Maturity):**
    - Apply least-privilege tokens/OIDC Trusted Publishing, checksums (`SHA256SUMS`), and optional platform signing/attestations/Immutable Releases according to the confirmed trust posture.
    - For GitHub-hosted repos using GitHub Actions, suggest `github-ci` if the user also wants full CI workflow setup, Rulesets, or `actionlint`/`zizmor` hardening.
@@ -94,8 +96,8 @@ Apply only the stages relevant to the confirmed profile and maturity tier:
 ### B1. Pre-Flight Check
 1. Clean working tree on the right branch for the target channel.
 2. Version SSOT and changelog match the intended release version.
-3. **Docs & release-notes parity:** If `doc-writing` / `release-notes` are installed, run `release-notes` (for changelog + docs-drift triage) and `doc-writing`'s Release & Deployed-Docs Parity check before tagging. Standalone fallback: diff the target version and release changes against `README.md`, docs site pages, pinned install commands (`#vX.Y.Z`), copy-paste prompts, and `website/package.json`.
-4. Test suite and target pre-publish checks pass.
+3. **Docs & release-notes parity:** If `doc-writing` / `release-notes` are installed, run `release-notes` (for changelog + docs-drift triage) and `doc-writing`'s Release & Deployed-Docs Parity check before tagging. Standalone fallback: diff the target version and release changes against `README.md`, shipped per-package READMEs, license/notice files, runtime fallback messages (ensuring disabled channels are not advertised), docs site pages, pinned install commands (`#vX.Y.Z`), copy-paste prompts, and `website/package.json`.
+4. **Tests & new-deliverable readiness:** Confirm test suites and target pre-publish checks pass; if the release introduces a new package or platform sub-package, check whether its registry entry or Trusted Publisher bootstrap is ready before tagging.
 5. **Confirm before irreversible action:** Show exact version, commit SHA, channel, and destinations to the user and get explicit confirmation before pushing a release tag, publishing to a registry/store, or deploying to production.
 
 ### B2. Cut & Live Verification

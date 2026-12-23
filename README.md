@@ -28,7 +28,7 @@ npx skills add obenno/release-skills --skill github-ci -y
 To pin a specific release tag instead of tracking `main`:
 
 ```bash
-npx skills add 'obenno/release-skills#v0.3.0'
+npx skills add 'obenno/release-skills#v0.4.0'
 ```
 
 Or copy into a project workspace (`.agents/skills/`) or global skills directory (`~/.agents/skills/`):

@@ -3,7 +3,7 @@ title: Release software with program-release
 description: How to use program-release for faceted repo profiling, setting up or auditing release flows (Mode A), and cutting or rolling back releases (Mode B).
 ---
 
-`program-release` is the primary skill in `release-skills`, providing scale-adaptive release engineering guidance for single-target and hybrid multi-target repositories. It discovers what your codebase builds, confirms a right-sized profile with you, loads only matching target references, and executes either infrastructure setup (**Mode A**) or a live release and rollback (**Mode B**).
+`program-release` is the primary skill in `release-skills`, providing scale-adaptive release engineering guidance for single-target and hybrid multi-target repositories. It discovers what your codebase builds, confirms a right-sized profile with you, loads only matching target references, and executes either infrastructure setup (**Mode A**) or a live release and rollback (**Mode B**)—framing recorded tools, runner labels, and patterns as options to explore and pitfalls to check against live ecosystem defaults rather than rigid recipes.
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ Every run starts with Step 1 discovery before modifying files or cutting tags (p
 Use Mode A to create or harden release scripts, packaging manifests, channel routing, and publishing workflows:
 
 1. **Lock Version SSOT and changelog:** Configure `release-please`, Changesets, `release-plz`, `git-cliff`, or a lightweight bump script with a version SSOT check verifying tag equality against every tracked manifest (including `website/package.json` when docs are release-coupled).
-2. **Wire verify-before-publish ordering:** Build and smoke-test target artifacts (plus release-coupled docs, if any) before any irreversible registry publish. Wire docs deployment so tag releases never skip a Pages build (via release workflow `workflow_call` or both `main` and `v*.*.*` tags with `v*.*.*` allowed in the Pages environment).
+2. **Wire verify-before-publish ordering:** Build and smoke-test target artifacts (plus release-coupled docs, if any) before any irreversible registry publish. Order live publish steps around real dependencies and compliance constraints—for example, publishing and anonymously verifying a public source release *before* binary registry packages when bundled copyleft Corresponding Source lives on GitHub Releases. Wire docs deployment so tag releases never skip a Pages build (via release workflow `workflow_call` or both `main` and `v*.*.*` tags with `v*.*.*` allowed in the Pages environment).
 3. **Apply proportional trust controls:** Configure OIDC Trusted Publishing (zero static tokens where supported), `SHA256SUMS`, and optional platform signing, SBOMs, or Immutable Releases matching your confirmed tier.
 4. **Run dry-run checks and emit the Human Setup Checklist:** Execute local or CI dry-run verification (`npm pack --dry-run`, `publint`, version guard tests, `actionlint` if GitHub workflows changed) and list every one-time portal step the agent cannot perform.
 
@@ -61,7 +61,7 @@ flowchart TD
 
 Use Mode B when shipping a version or containing an incident:
 
-1. **Pass the pre-flight gate and docs parity check:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, and passing tests and target pre-publish checks. When `doc-writing` and `release-notes` from `doc-skills` are installed, hand off changelog/docs-drift triage and Release & Deployed-Docs Parity to them (standalone fallback: diff target version and changes against `README.md`, docs pages, install pins, prompts, and `website/package.json`).
+1. **Pass the pre-flight gate and docs parity check:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, passing tests and target pre-publish checks, and registry/Trusted Publisher readiness for any newly introduced package or platform target. When `doc-writing` and `release-notes` from `doc-skills` are installed, hand off changelog/docs-drift triage and Release & Deployed-Docs Parity to them (standalone fallback: diff target version and changes against `README.md`, shipped per-package READMEs, notice/license files, runtime fallback messages, docs pages, install pins, prompts, and `website/package.json`).
 2. **Confirm before irreversible action:** Review the exact version, commit SHA, channel, and target destinations presented by the agent before pushing tags or publishing.
 3. **Verify live destinations:** Wait for both the release pipeline and any docs/Pages deploy workflow to succeed for the exact release commit/tag, then confirm published release assets and checksums, registry versions and dist-tags (`latest` never overwritten by prereleases), downstream package managers/updaters, deployed service health/digests, and that the live docs site (plus `/llms.txt` and `.md` mirrors) serves the new version.
 4. **Contain broken releases safely:** Never delete or force-push published tags. Apply target-specific containment (`npm deprecate` + dist-tag repoint, `cargo yank`, PyPI yank, updater manifest repoint, or OCI `@sha256:` digest revert) and roll forward with a patch release.

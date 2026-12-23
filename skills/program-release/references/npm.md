@@ -40,7 +40,10 @@ For packages shipping compiled Rust/Go/C++ binaries or `napi-rs` addons:
 - **Platform Sub-Packages:** Publish one tiny package per platform (`@scope/pkg-darwin-arm64`, `@scope/pkg-darwin-x64`, `@scope/pkg-linux-x64-gnu`, `@scope/pkg-linux-x64-musl`, `@scope/pkg-win32-x64-msvc`) with exact **`"os"`**, **`"cpu"`**, and **`"libc"`** (`"glibc"` or `"musl"` on Linux) fields in `package.json`.
 - **Root Meta-Package:** Reference every platform package at the exact pinned release version under `"optionalDependencies"`.
 - **Publish Order Invariant:** Publish all platform sub-packages **first**, confirm registry visibility, then publish the root meta-package.
-- **npm 11.x Lockfile Guard:** npm 11+ has edge cases where cross-OS lockfiles omit `optionalDependencies`. In the JS loader, throw an actionable error naming the missing platform package and clean reinstall workaround (`rm -rf node_modules package-lock.json && npm install`), and smoke-test clean installs across Linux, macOS, and Windows in CI.
+- **npm 11.x Lockfile Guard:** Some cross-OS npm lockfile flows can omit `optionalDependencies`. In the JS loader, consider throwing an actionable error naming the missing platform package and clean reinstall workaround (`rm -rf node_modules package-lock.json && npm install`), and smoke-test clean installs across confirmed target OSes in CI.
+- **Thin launcher pitfalls to guard:**
+  - **Self-recursion & sibling lookup:** If the launcher falls back to searching `PATH` for a native binary, compare canonical paths (`realpathSync`) so it cannot re-invoke its own `.bin` shim in a loop. In native CLIs that locate sibling binaries beside the executable, consider checking `canonicalize(exe).parent()` before `exe.parent()` so symlinks resolve to the bundle's own sibling tools.
+  - **Windows case-insensitive env:** Copying `process.env` into a plain object (`{ ...process.env }`) loses Windows case-insensitivity (`Path` vs `PATH`), so consider case-insensitive env lookups on `win32`.
 
 ---
 
@@ -48,13 +51,13 @@ For packages shipping compiled Rust/Go/C++ binaries or `napi-rs` addons:
 
 ### 4.1 OIDC Trusted Publishing (Zero `NPM_TOKEN`)
 - **Portal setup (one-time human step):** `npmjs.com` → Package Settings → Trusted Publishers → GitHub Actions (owner, repo, **exact workflow filename**, optional GitHub Environment e.g. `npm-publish`).
-  - *Bootstrap note:* Brand-new packages need a first publish (manual or short-lived granular token) before Trusted Publisher settings become available on npmjs.com.
+  - *First-publish bootstrap options:* Check whether npm now supports pending Trusted Publishers or an API; if not, present options to the user rather than defaulting to CI secrets—for example, **(a)** publishing a local minimal placeholder (e.g., `0.0.0`) via `npm login` and then configuring Trusted Publishers so no static token ever enters CI (note that npm may prompt per-package interactive 2FA when bootstrapping several packages), or **(b)** using a temporary scoped bootstrap token in CI and revoking it afterward. Repeat this check whenever adding a **new platform sub-package** to an existing release.
 - **Workflow requirements:**
-  - GitHub-hosted runner, Node ≥ 22.14 (Node 24 recommended) / npm ≥ 11.5.1.
+  - GitHub-hosted runner with a Node/npm version supporting OIDC Trusted Publishing (verify current minimum supported versions).
   - Job permissions: `contents: read`, `id-token: write`.
-  - Explicitly `unset NODE_AUTH_TOKEN` when publishing via OIDC (an ambient `NODE_AUTH_TOKEN` makes npm skip OIDC).
+  - Explicitly `unset NODE_AUTH_TOKEN` (and `NPM_TOKEN`) when publishing via OIDC (an ambient token can cause npm to skip OIDC).
   - Pass `--provenance` **only** when `github.event.repository.private == false` (npm provenance fails on private repos; public repos using OIDC emit Sigstore provenance).
-  - **Token fallback hygiene:** If falling back to `NPM_TOKEN` (e.g., first-ever publish bootstrap), write a `0600` temp `.npmrc` inside `$RUNNER_TEMP` and pass `--userconfig "$RUNNER_TEMP/publish.npmrc"` instead of mutating `~/.npmrc`.
+  - **Token fallback hygiene:** If falling back to a temporary token (e.g., first-ever publish bootstrap), write a `0600` temp `.npmrc` inside `$RUNNER_TEMP` and pass `--userconfig "$RUNNER_TEMP/publish.npmrc"` instead of mutating `~/.npmrc`.
 
 ### 4.2 Explicit `--tag` Channel Enforcement
 `npm publish` **defaults to `latest`** even when `package.json` version is `1.2.3-beta.1`. Always pass `--tag "$NPM_TAG"` explicitly:
@@ -73,7 +76,8 @@ npm publish --access public --tag "${NPM_TAG}"
 
 ---
 
-## 5. npm Verification Checklist
+## 5. npm Verification Checklist & Registry Query Pitfalls
 
-- **Pre-publish:** All 4 pre-publish gates pass (`npm pack` inventory, `publint --strict`, `attw --pack`, clean-room install test); `NPM_TAG` matches channel rules; platform sub-packages (if any) built and smoke-tested.
-- **Post-publish:** Account for npm registry CDN propagation lag (poll `npm view <pkg> version --prefer-online` with bounded backoff before failing downstream jobs); confirm `npm view <pkg> dist-tags` did not overwrite `latest` on a prerelease; verify `npm audit signatures` provenance (public repos); confirm clean `npm install <pkg>@<ver>` succeeds.
+- **Pre-publish:** All 4 pre-publish gates pass (`npm pack` inventory, `publint --strict`, `attw --pack`, clean-room install test); `NPM_TAG` matches channel rules; platform sub-packages (if any) built, smoke-tested, and bootstrapped for Trusted Publishing if newly added.
+- **Prerelease-only package query pitfall:** Bare `npm view <pkg> versions --json` implicitly resolves `@latest` and can exit `0` with empty stdout when a package only has prerelease tags (e.g., `next`/`beta`) and no `latest` tag. Consider querying exact `<pkg>@<version>` for duplicate, retry-skip, visibility, and dist-tag checks, and a range selector (such as `<pkg>@>=0.0.0`) for stable monotonicity checks.
+- **Post-publish & async staging propagation:** npm publish processing and CDN propagation can be asynchronous (sometimes briefly surfacing staging tags or taking several minutes rather than seconds). Consider polling platform sub-packages **concurrently** against a generous shared timeout budget with backoff before publishing the root meta-package, and keep publish steps idempotent (skipping versions already visible on npm) so retrying a failed job recovers cleanly. Confirm `npm view <pkg>@<ver> dist-tags` did not overwrite `latest` on a prerelease, verify `npm audit signatures` provenance (public repos), and confirm clean `npm install <pkg>@<ver>` succeeds.

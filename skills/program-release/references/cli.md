@@ -8,9 +8,9 @@ Applies to **Rust**, **Go**, **Zig/C/C++**, **JS/TS (Node/Bun/Deno)**, and **Pyt
 
 Select only the OS/architecture targets confirmed in Step 1 (`single-platform`, e.g., Linux-only `x86_64`+`arm64`, or `cross-platform` Tier-1/Tier-2). For multi-OS builds or Linux glibc/`RUNPATH` portability, follow [`references/cross-platform.md`](cross-platform.md):
 
-- **Linux:** `x86_64-unknown-linux-gnu` / `aarch64-unknown-linux-gnu` (modern LTS, pinned old-LTS glibc sysroot, or `cargo-zigbuild`) and/or `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` (static).
-- **macOS:** `aarch64-apple-darwin` (native `macos-15`) and optional `x86_64-apple-darwin` (cross-compiled on `macos-15`).
-- **Windows:** `x86_64-pc-windows-msvc` (native `windows-2025`) and optional `aarch64-pc-windows-msvc`.
+- **Linux:** `x86_64-unknown-linux-gnu` / `aarch64-unknown-linux-gnu` (older LTS runner, pinned old-LTS glibc sysroot, or `cargo-zigbuild`) and/or `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` (static).
+- **macOS:** `aarch64-apple-darwin` (current Apple Silicon runner; check runner availability and set `MACOSX_DEPLOYMENT_TARGET` if building on rolling `macos-latest`) and optional `x86_64-apple-darwin` (cross-compiled or Intel runner while available).
+- **Windows:** `x86_64-pc-windows-msvc` (current Windows runner) and optional `aarch64-pc-windows-msvc`.
 
 ---
 
@@ -43,7 +43,7 @@ Select only the OS/architecture targets confirmed in Step 1 (`single-platform`, 
 
 ## 4. CLI Distribution Channels
 
-Only enable downstream channels that match the user audience; update package managers **after** the GitHub Release flips from draft to published:
+Only enable downstream channels that match the user audience; update package managers **after** the GitHub Release flips from draft to published (and if registry packages bundle third-party copyleft binaries whose Corresponding Source is hosted on GitHub Releases, consider publishing and anonymously verifying the GitHub Release *before* publishing those registry packages):
 
 | Channel | Audience | Automation Pattern | Channel Behavior |
 | :--- | :--- | :--- | :--- |

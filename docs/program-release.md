@@ -5,7 +5,7 @@ description: Use the program-release skill to profile any codebase, confirm a ri
 
 # Release software with program-release
 
-The `program-release` skill guides AI coding agents through designing, setting up, auditing, cutting, verifying, and rolling back software releases across any program category. `program-release` inspects the codebase first, suggests a right-sized profile (*Lightweight*, *Standard*, or *Hardened*), and loads only the reference playbooks matching the confirmed targets.
+The `program-release` skill guides AI coding agents through designing, setting up, auditing, cutting, verifying, and rolling back software releases across any program category. `program-release` inspects the codebase first, suggests a right-sized profile (*Lightweight*, *Standard*, or *Hardened*), and loads only the reference playbooks matching the confirmed targets—framing tool choices, runner labels, and workarounds as options to explore and failure modes to verify against current ecosystem defaults rather than rigid prescriptions.
 
 *(This file is the repository quick-reference; see the full guide on the [release-skills documentation site](https://obenno.github.io/release-skills/skills/program-release/).)*
 
@@ -57,12 +57,12 @@ Each reference file under `skills/program-release/references/` loads on demand w
 | Reference | Loaded when |
 |---|---|
 | [`channels-and-security.md`](../skills/program-release/references/channels-and-security.md) | Versioning SSOT, branching (`dev` to `main`), tag-to-channel routing, orchestrators, OIDC, attestations, or rollback |
-| [`cross-platform.md`](../skills/program-release/references/cross-platform.md) | Cross-platform native build matrices, cross-OS smoke testing, or Linux glibc/`RUNPATH` portability |
+| [`cross-platform.md`](../skills/program-release/references/cross-platform.md) | Cross-platform native build matrices, runner trade-offs (`MACOSX_DEPLOYMENT_TARGET`), Linux glibc/`RUNPATH` & Windows PE/DLL/resource traps, hermetic source archives, cross-OS smoke testing |
 | [`desktop.md`](../skills/program-release/references/desktop.md) | Desktop apps (Tauri v2, Electron, native installers, macOS notarization, Azure Artifact Signing, auto-updaters) |
 | [`cli.md`](../skills/program-release/references/cli.md) | CLI binaries (Rust, Go, Zig/C/C++, JS/TS, Python), archives, completions, Homebrew/Scoop/Winget/AUR/`cargo-binstall` |
 | [`api.md`](../skills/program-release/references/api.md) | Backend APIs and hosted services (multi-arch OCI, `oasdiff`/`buf` gates, digest promotion, expand-and-contract migrations) |
 | [`wasm.md`](../skills/program-release/references/wasm.md) | Browser JS-bound WASM (`wasm-bindgen-cli`, `wasm-opt`) or WASI Component Model (`wasm32-wasip2`, `wkg` OCI) |
-| [`npm.md`](../skills/program-release/references/npm.md) | npm packages (`exports`, `publint`, `attw`, native `optionalDependencies`, OIDC Trusted Publishing, explicit `--tag`) |
+| [`npm.md`](../skills/program-release/references/npm.md) | npm packages (`exports`, `publint`, `attw`, native `optionalDependencies` & launcher pitfalls, OIDC Trusted Publishing bootstrap options, prerelease queries, async propagation polling, explicit `--tag`) |
 | [`other-targets.md`](../skills/program-release/references/other-targets.md) | PyPI, crates.io, Go modules, R/CRAN, Conda/Bioconda, web UIs, browser/IDE extensions, DAG/HPC pipelines, plugins/skills, scientific/data releases |
 
 ## Verify completion

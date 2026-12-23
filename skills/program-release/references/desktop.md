@@ -4,15 +4,15 @@ Applies to **Tauri v2**, **Electron** (`electron-builder` / Electron Forge), and
 
 ---
 
-## 1. Build Matrix & 2026 Runner Rules
+## 1. Build Matrix & Runner Trade-offs
 
-Wire only the OS(es) confirmed in Step 1 (single-OS desktop app or multi-OS cross-platform desktop app):
+Wire only the OS(es) confirmed in Step 1 (single-OS desktop app or multi-OS cross-platform desktop app), and verify current GitHub-hosted runner labels and deprecations before locking a matrix:
 
-| Platform | Target Architecture(s) | GitHub Actions Runner | Bundle Formats | Critical Rules |
+| Platform | Target Architecture(s) | Example GitHub Actions Runner | Bundle Formats | Key Trade-offs |
 | :--- | :--- | :--- | :--- | :--- |
-| **macOS** | `aarch64-apple-darwin`, `x86_64-apple-darwin` (or Universal) | **`macos-15`** (arm64) | `.dmg`, `.app.tar.gz` (updater), `.pkg` (MDM/enterprise) | `macos-13` is retired; `macos-15-intel` is transitional until Fall 2027. Cross-compile `x86_64-apple-darwin` on `macos-15` (or build Universal via `--target universal-apple-darwin` / `lipo`). |
-| **Windows** | `x86_64-pc-windows-msvc` (+ `aarch64-pc-windows-msvc`) | `windows-2025` (`windows-latest`) | NSIS `.exe` (auto-updater friendly) + WiX `.msi` (enterprise GPO) | Keep NSIS for direct user auto-updates; add MSI if enterprise deployment is needed. |
-| **Linux** | `x86_64-unknown-linux-gnu` (+ `aarch64-unknown-linux-gnu`) | **`ubuntu-22.04`** (oldest supported LTS glibc!) | `.AppImage`, `.deb`, `.rpm`, Flatpak | Never build Linux release binaries on `ubuntu-24.04` unless you intentionally drop Debian 12 / Ubuntu 22.04 / RHEL 9 (`glibc` version floor). |
+| **macOS** | `aarch64-apple-darwin`, `x86_64-apple-darwin` (or Universal) | **`macos-latest`** (arm64) or current pinned arm64 runner | `.dmg`, `.app.tar.gz` (updater), `.pkg` (MDM/enterprise) | Older pinned macOS arm64 pools can experience queue starvation while rolling `macos-latest` raises the SDK version—consider setting `MACOSX_DEPLOYMENT_TARGET` explicitly to preserve older macOS support. Cross-compile `x86_64-apple-darwin` on arm64 (or build Universal via `--target universal-apple-darwin` / `lipo`) as Intel runners retire. |
+| **Windows** | `x86_64-pc-windows-msvc` (+ `aarch64-pc-windows-msvc`) | Current Windows runner (e.g., `windows-2025` / `windows-latest`) | NSIS `.exe` (auto-updater friendly) + WiX `.msi` (enterprise GPO) | Keep NSIS for direct user auto-updates; add MSI if enterprise deployment is needed. |
+| **Linux** | `x86_64-unknown-linux-gnu` (+ `aarch64-unknown-linux-gnu`) | Oldest supported LTS runner (e.g., **`ubuntu-22.04`** while available) | `.AppImage`, `.deb`, `.rpm`, Flatpak | Building GUI bundles on a newer Ubuntu runner links a newer glibc/WebKit floor and can break older LTS distros unless you intentionally raise the OS floor or isolate the sysroot. |
 
 ---
 

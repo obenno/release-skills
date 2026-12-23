@@ -47,8 +47,8 @@ In Mode B, `github-ci` pulls failed job logs (`gh run view <id> --log-failed`), 
 
 | Reference | Covers |
 |---|---|
-| [`security-and-gates.md`](../skills/github-ci/references/security-and-gates.md) | Least-privilege permissions, 40-char SHA pinning, fork PR safety, case-sensitive bash ref checks, `ci-gate` aggregator pattern, Rulesets/`merge_group`, Environments & `v*.*.*` tag policies, `actionlint`+`shellcheck`+`zizmor`, executable workflow tests |
-| [`performance-and-patterns.md`](../skills/github-ci/references/performance-and-patterns.md) | Triggers & concurrency, Rust/Node/pnpm/Python `uv`/Go/Pixi caching, build-once smoke architecture, composite actions vs `workflow_call`, artifact visibility retries, `./` npm tarball rehearsal, registry CDN lag polling |
+| [`security-and-gates.md`](../skills/github-ci/references/security-and-gates.md) | Least-privilege permissions, 40-char SHA pinning (avoiding lexicographic tag sorting), fork PR safety, case-sensitive bash ref checks, `ci-gate` aggregator pattern, Rulesets/`merge_group`, Environments & `v*.*.*` tag policies, `actionlint`+`shellcheck` version-drift hygiene + `zizmor`, executable workflow tests |
+| [`performance-and-patterns.md`](../skills/github-ci/references/performance-and-patterns.md) | Triggers, runner-pool trade-offs & concurrency, Rust/Node/pnpm/Python `uv`/Go/Pixi caching, build-once smoke architecture, composite actions vs `workflow_call`, checkout-less `gh` `GH_REPO` targeting, artifact visibility retries, `./` npm tarball rehearsal, async registry propagation & `pipefail`/`grep -q` pitfalls |
 
 ## Verify completion
 

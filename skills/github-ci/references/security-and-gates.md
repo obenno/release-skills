@@ -12,6 +12,7 @@ Reference for workflow hardening, deadlock-free required status checks, GitHub R
      ```yaml
      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
      ```
+   - **Tag-resolution trap:** When resolving the latest action tag, avoid lexicographic sorting such as unsorted `git ls-remote --tags | tail` (where `v2.9.0` sorts after `v2.35.0`). Prefer version-aware sorting (e.g., `--sort=-v:refname`) or the repository's releases API, dereference annotated tags (`^{}`) to the commit SHA, and inspect the target `action.yml` to verify its runtime and outputs.
    - Pin Docker/OCI images to `@sha256:<digest>`.
    - Add `.github/dependabot.yml` with `package-ecosystem: github-actions` so pinned SHAs stay patched, and enable GitHub's repository/org **SHA Pinning Enforcement** policy.
 3. **Checkout Hygiene:** Set `persist-credentials: false` on `actions/checkout` in every job that does not push commits or tags; pass `ref: ${{ github.sha }}` inside reusable or matrix jobs for commit consistency.
@@ -73,9 +74,10 @@ If a workflow uses workflow-level `on.pull_request.paths` or `paths-ignore` and 
 
 1. **`actionlint` WITH `shellcheck` on `PATH`:**
    - Running `actionlint` without `shellcheck` skips shell analysis inside `run:` blocks. Always verify `command -v shellcheck` before running `actionlint`.
+   - **Linter version drift:** Local machines and hosted runners can ship different `shellcheck` versions (for instance, a newer local version accepting `A && B || C` while an older Ubuntu runner flags `SC2015`). Prefer explicit `if ...; then ...; fi` blocks over `&& ... ||` chains, or verify against the runner's `shellcheck` version.
    - Avoid JS template literals (`` `...${x}...` ``) inside single-quoted `node -e '...'` in bash (triggers `shellcheck` SC2016); use string concatenation or extract non-trivial logic into `scripts/*.mjs`. For intentional literal `${VAR}` (e.g., `.npmrc` `printf`), add `# shellcheck disable=SC2016` with a brief reason.
 2. **`zizmor` Security Audit:**
    - Run `zizmor .github/workflows` locally and optionally wire `zizmor` into CI to catch template injection, over-broad permissions, unpinned actions, unsafe `pull_request_target`, and cache/artifact poisoning.
 3. **Executable Workflow Unit Tests (High-Assurance / Release Repos):**
-   - In the repo's test suite, parse `.github/workflows/*.yml` to assert structural invariants (`needs:` order, absence of deploy permissions in reusable build workflows, `./` prefix on tarball paths, pinned version/digest consistency).
-   - Extract and **execute** critical inline bash/Node release guards against mocked `npm`/`gh` shell stubs and adversarial inputs (wrong-case tags `refs/tags/V1.2.0`, branch refs on non-dry dispatch, stale registry versions, empty/malformed JSON, rollback attempts).
+   - In the repo's test suite, parse `.github/workflows/*.yml` to assert structural invariants (`needs:` order, absence of deploy permissions in reusable build workflows, explicit `GH_REPO` / `-R` on checkout-less `gh` steps that dry runs may skip, `./` prefix on tarball paths, pinned version/digest consistency).
+   - Extract and **execute** critical inline bash/Node release guards against mocked `npm`/`gh` shell stubs and adversarial inputs (wrong-case tags `refs/tags/V1.2.0`, branch refs on non-dry dispatch, stale or prerelease-only registry responses, empty/malformed JSON, rollback attempts).
