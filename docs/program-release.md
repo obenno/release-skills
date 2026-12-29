@@ -62,8 +62,8 @@ Each reference file under `skills/program-release/references/` loads on demand w
 | [`cli.md`](../skills/program-release/references/cli.md) | CLI binaries (Rust, Go, Zig/C/C++, JS/TS, Python), archives, completions, Homebrew/Scoop/Winget/AUR/`cargo-binstall` |
 | [`api.md`](../skills/program-release/references/api.md) | Backend APIs and hosted services (multi-arch OCI, `oasdiff`/`buf` gates, digest promotion, expand-and-contract migrations) |
 | [`wasm.md`](../skills/program-release/references/wasm.md) | Browser JS-bound WASM (`wasm-bindgen-cli`, `wasm-opt`) or WASI Component Model (`wasm32-wasip2`, `wkg` OCI) |
-| [`npm.md`](../skills/program-release/references/npm.md) | npm packages (`exports`, `publint`, `attw`, native `optionalDependencies` & launcher pitfalls, OIDC Trusted Publishing bootstrap options, prerelease queries, async propagation polling, explicit `--tag`) |
-| [`other-targets.md`](../skills/program-release/references/other-targets.md) | PyPI, crates.io, Go modules, R/CRAN, Conda/Bioconda, web UIs, browser/IDE extensions, DAG/HPC pipelines, plugins/skills, scientific/data releases |
+| [`npm.md`](../skills/program-release/references/npm.md) | npm packages (`exports`, `publint`, `attw`, shipped README/metadata checks, native `optionalDependencies` & launcher pitfalls, `npm trust` CLI & headless OIDC bootstrap options, org-scope migrations, prerelease/new-package guards, multi-stage async propagation polling, explicit `--tag`) |
+| [`other-targets.md`](../skills/program-release/references/other-targets.md) | PyPI, crates.io, Go modules, R/CRAN/R-universe, Conda/Bioconda, web UIs, browser/IDE extensions, DAG/HPC pipelines, plugins/skills, scientific/data releases |
 
 ## Verify completion
 

@@ -30,8 +30,8 @@ Every run starts with Step 1 discovery before modifying files or cutting tags (p
 | `cli.md` | Native or scripted CLIs, archive contracts, completions, Homebrew/Scoop/Winget/AUR/`cargo-binstall` |
 | `api.md` | Multi-arch OCI services, `oasdiff`/`buf` breaking-change gates, digest promotion, expand-and-contract DB migrations, serverless |
 | `wasm.md` | Browser JS-bound WASM (`wasm-bindgen-cli`, `wasm-opt`) or WASI Component Model (`wasm32-wasip2`, `wkg`) |
-| `npm.md` | ESM/TS `exports`, `publint`, `attw`, native `optionalDependencies`, OIDC Trusted Publishing, explicit `--tag` |
-| `other-targets.md` | PyPI, crates.io, Go modules, R/CRAN, Conda/Bioconda, web UIs, extensions, DAG/HPC pipelines, plugins/skills, scientific/data releases |
+| `npm.md` | ESM/TS `exports`, `publint`, `attw`, shipped README/metadata hygiene, native `optionalDependencies`, `npm trust` CLI & OIDC bootstrap options, scope migrations, multi-stage propagation polling, explicit `--tag` |
+| `other-targets.md` | PyPI, crates.io, Go modules, R/CRAN/R-universe, Conda/Bioconda, web UIs, extensions, DAG/HPC pipelines, plugins/skills, scientific/data releases |
 
 ## Execute Mode A (setup or audit release flow)
 
@@ -61,7 +61,7 @@ flowchart TD
 
 Use Mode B when shipping a version or containing an incident:
 
-1. **Pass the pre-flight gate and docs parity check:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, passing tests and target pre-publish checks, and registry/Trusted Publisher readiness for any newly introduced package or platform target. When `doc-writing` and `release-notes` from `doc-skills` are installed, hand off changelog/docs-drift triage and Release & Deployed-Docs Parity to them (standalone fallback: diff target version and changes against `README.md`, shipped per-package READMEs, notice/license files, runtime fallback messages, docs pages, install pins, prompts, and `website/package.json`).
+1. **Pass the pre-flight gate and docs parity check:** Verify a clean working tree on the right branch, aligned Version SSOT and changelog, passing tests and target pre-publish checks, and registry/Trusted Publisher plus CI environment tag-policy readiness for any newly introduced, renamed/scoped, or platform sub-package. When `doc-writing` and `release-notes` from `doc-skills` are installed, hand off changelog/docs-drift triage and Release & Deployed-Docs Parity to them (standalone fallback: diff target version and changes against `README.md`, shipped per-package READMEs with absolute URLs and current metadata, notice/license files, runtime fallback messages, docs pages, install pins, prompts, and `website/package.json`).
 2. **Confirm before irreversible action:** Review the exact version, commit SHA, channel, and target destinations presented by the agent before pushing tags or publishing.
 3. **Verify live destinations:** Wait for both the release pipeline and any docs/Pages deploy workflow to succeed for the exact release commit/tag, then confirm published release assets and checksums, registry versions and dist-tags (`latest` never overwritten by prereleases), downstream package managers/updaters, deployed service health/digests, and that the live docs site (plus `/llms.txt` and `.md` mirrors) serves the new version.
 4. **Contain broken releases safely:** Never delete or force-push published tags. Apply target-specific containment (`npm deprecate` + dist-tag repoint, `cargo yank`, PyPI yank, updater manifest repoint, or OCI `@sha256:` digest revert) and roll forward with a patch release.
